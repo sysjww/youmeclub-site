@@ -7,13 +7,18 @@ No phone balance, paid entitlement, agent memory, or dedicated telephone number 
 
 ## Current deployment status
 
-Prepared in source; **not connected to the production domain**.
-On December 13 the dashboard showed no Worker projects. The account is on Workers Free;
-email sending is limited to verified destination addresses and no sending domain is onboarded.
-Workers Paid is displayed at US$5/month plus usage. No subscription was purchased.
-Creating the dedicated `youmeclub-members` Worker and D1 database, and any paid
-subscription, require operator authorization. Complete the deployment and live email
-verification before enabling account availability.
+The dedicated Worker and D1 database were created on December 13, 2026 (KST).
+The member schema, DB and EMAIL bindings, production origin, encrypted runtime secrets,
+and daily retention trigger are configured. The API route is connected at
+`https://youmeclub.com/api/*`; `/api/capabilities` responds with accounts disabled
+and card checkout disabled. The existing public website still loads after the DNS change.
+
+The email sending domain is enabled and its DNS records are configured. The account
+is still on Workers Free, which sends only to preverified destination addresses.
+The operator approved Workers Paid at US$5/month plus usage. Its checkout requires
+payment details and acceptance of the service terms; that manual step is pending.
+No subscription was purchased and no live member account was created. Complete
+paid email activation and real signup/email/login/recovery checks before opening accounts.
 
 The public site currently redirects www to the apex domain. Worker origin, email links,
 cookies, and API routing therefore use `https://youmeclub.com`. The proposed client is
@@ -26,7 +31,7 @@ Use Node.js 24 or later:
 
     node --check server/worker.mjs
     node --check assets/member-client.js
-    node --test server/test/member-api.test.mjs
+    node --test server/test/*.test.mjs
 
 The tests use an in-memory SQLite database, actual Web Crypto password hashing and
 encryption, and a fake mail binding. They do not send real email or use production data.
@@ -37,20 +42,20 @@ A passing test suite does not prove Cloudflare routing or email delivery works.
 1. Inspect the existing Cloudflare account for youmeclub.com, including the current hosting
    and the apex proxy record. Keep existing site hosting and MX records. Only route
    youmeclub.com/api/* to the member Worker.
-2. Reuse an existing dedicated YouMeClub D1 database if suitable, otherwise create one
-   named youmeclub-members. Replace the explicit database ID placeholder in
-   server/wrangler.jsonc with the verified ID.
-3. Apply server/migrations/0001_members.sql to that database.
-4. Generate two independent 32-byte random secret values. Set PROFILE_KEY to 64 hexadecimal
+2. Reuse the configured `youmeclub-members` D1 database; its verified ID is already in
+   server/wrangler.jsonc. Do not create a replacement database.
+3. The initial migration is applied. Apply only new migrations to this database.
+4. Preserve the existing encrypted runtime secrets. For a genuinely new installation,
+   generate independent random secret values. Set PROFILE_KEY to 64 hexadecimal
    characters and AUTH_SECRET to an independent value of at least 64 characters using
    Worker secrets. Never put these values in Git, web JavaScript, public logs, or chat.
    Back them up securely; changing PROFILE_KEY loses access to existing encrypted profiles.
    Changing AUTH_SECRET invalidates email lookup and password verification as well as CSRF.
-5. Onboard youmeclub.com for Cloudflare Email Sending. Preserve existing mail receipt.
-   Restrict the binding sender to hello@youmeclub.com.
+5. The youmeclub.com sending domain is onboarded; preserve its DNS and existing mail receipt.
+   The code sends only from hello@youmeclub.com. Wrangler also restricts the binding sender.
    Cloudflare Workers Free can send only to account-verified destinations;
    arbitrary member addresses require Workers Paid. Inspect the current plan and
-   obtain authorization before adding a subscription or other cost.
+   complete the already-approved paid plan activation before sending to new members.
 6. Deploy with MEMBERS_ENABLED=false. Check the /api/capabilities response and D1 migration.
    Use only an owned, authorized test email for initial delivery checks.
 7. After sending is available for the intended members, set MEMBERS_ENABLED=true.
@@ -59,7 +64,7 @@ A passing test suite does not prove Cloudflare routing or email delivery works.
    session revocation, and test account deletion on the live domain.
    Never declare production signup complete before these checks.
 8. Confirm /api/checkout remains disabled and no paid call time can be granted by requests.
-   Confirm apex-to-www redirect behavior before relying on account links.
+   Confirm the www-to-apex redirect before relying on account links.
 9. Publish the website client and remove account availability claims that conflict
    with the actual capabilities response. The UI stays closed when the server is unavailable.
 

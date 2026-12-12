@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "youmeclub-members",
   "main": "worker.mjs",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-12",
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "youmeclub-members",
-      "database_id": "REPLACE_WITH_EXISTING_OR_CREATED_D1_ID",
+      "database_id": "5f07250d-5d2b-47e5-8078-43aec38340f6",
       "migrations_dir": "migrations"
     }
   ],
