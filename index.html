@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="youmeclub-version" content="v6-phone-2026-12-13"><meta name="description" content="Meet ten fictional adult AI companions. Try a free phone demo and explore YouMeClub memberships."><meta name="theme-color" content="#111715"><title>YouMeClub · Your AI partner & friend</title><style>body{margin:0;background:#111715;color:#f4f0e7;font:18px/1.6 system-ui,sans-serif}main{max-width:700px;margin:12vh auto;padding:32px}a{color:#e6bc79}h1{font-family:Georgia,serif;font-size:44px}</style></head><body><main><h1>YouMeClub</h1><p id="load-status" role="status">Opening your next conversation…</p><p><a href="tel:+12139060308">AI phone demo · +1 (213) 906-0308</a><br><a href="tel:+12139060283">AI reception · +1 (213) 906-0283</a></p><noscript>Enable JavaScript to explore companions and recorded audio samples.</noscript></main><script>
 (async()=>{try{
-const responses=await Promise.all([fetch('site-base-v4.txt',{cache:'force-cache'}),fetch('release-v6.js',{cache:'no-cache'})]);
+const responses=await Promise.all([fetch('site-base-v4.txt',{cache:'force-cache'}),fetch('release-v6.js',{cache:'no-cache'}),fetch('assets/member-client.js',{cache:'no-cache'})]);
 if(responses.some(r=>!r.ok))throw new Error('SITE_UNAVAILABLE');
-let [html,release]=await Promise.all(responses.map(r=>r.text()));
+let [html,release,memberClient]=await Promise.all(responses.map(r=>r.text()));
 const start=html.indexOf('// v4: relationship-led membership review.'),end=html.indexOf('renderShell();renderPage(route(),false);</scr'+'ipt>',start);
 if(start<0||end<start||!release.includes('const PHONE_DEMO'))throw new Error('SITE_VERSION_MISMATCH');
-html=html.slice(0,start)+release+'\n'+html.slice(end);
+html=html.slice(0,start)+release+'\n'+memberClient+'\n'+html.slice(end);
 html=html.replace('noindex,nofollow','index,follow').replace('v4-review-2026-12-11','v6-phone-2026-12-13').replace('U.S. launch concept · English conversations','English AI companionship · Adults 18+');
 html=html.replaceAll('Website guide · preview','Website guide').replaceAll('웹사이트 안내 · 미리보기','웹사이트 안내');
 html=html.replace('Hello. This preview guide can point you to the walkthrough and pricing. It is not a live human support chat.','This automated guide can help you find the phone demo, memberships, and support. It is not a live human support chat.');
