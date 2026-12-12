@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "youmeclub-members",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "www.youmeclub.com/api/*", "zone_name": "youmeclub.com" }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://www.youmeclub.com",
+    "MEMBERS_ENABLED": "false"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "youmeclub-members",
+      "database_id": "REPLACE_WITH_EXISTING_OR_CREATED_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "send_email": [
+    { "name": "EMAIL", "allowed_sender_addresses": ["hello@youmeclub.com"] }
+  ],
+  "triggers": { "crons": ["17 3 * * *"] }
+}
