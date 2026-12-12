@@ -116,7 +116,8 @@ async function issueEmail(env,row,kind) {
    text:(kind==='verify'?'Confirm your email to finish creating your YouMeClub profile.':'Use this link to choose a new YouMeClub password.')+
     '\n\n'+link+'\n\nThis link expires in '+(kind==='verify'?'24 hours':'30 minutes')+
     '. If you did not request this, ignore this email.\n\nYouMeClub · AI partners and friends · Adults 18+'});
- } catch {
+ } catch (error) {
+  console.error('EMAIL_SEND_FAILED', String(error?.message||error).replace(/https?:\/\/\S+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|[a-f0-9]{64}/gi,'[redacted]').slice(0,500));
   await stmt(env,'DELETE FROM auth_tokens WHERE token_hash=?',await digest(token)).run();
   failure('EMAIL_UNAVAILABLE',503);
  }

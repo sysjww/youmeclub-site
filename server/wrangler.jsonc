@@ -10,7 +10,7 @@
   ],
   "vars": {
     "SITE_ORIGIN": "https://youmeclub.com",
-    "MEMBERS_ENABLED": "false"
+    "MEMBERS_ENABLED": "true"
   },
   "d1_databases": [
     {

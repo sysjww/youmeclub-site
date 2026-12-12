@@ -7,23 +7,33 @@ No phone balance, paid entitlement, agent memory, or dedicated telephone number 
 
 ## Current deployment status
 
-The dedicated Worker and D1 database were created on December 13, 2026 (KST).
+The dedicated Worker and D1 database are live as of December 13, 2026 (KST).
+The operator completed Workers Paid activation (US$5/month plus usage).
 The member schema, DB and EMAIL bindings, production origin, encrypted runtime secrets,
-and daily retention trigger are configured. The API route is connected at
-`https://youmeclub.com/api/*`; `/api/capabilities` responds with accounts disabled
-and card checkout disabled. The existing public website still loads after the DNS change.
+and daily retention trigger (03:17 UTC) are configured. The live route is
+`https://youmeclub.com/api/*`. Accounts, email confirmation, and password recovery
+are enabled; customer card checkout remains disabled. Production workers.dev and
+preview URLs are disabled. The public client was merged and deployed through GitHub Pages.
 
-The email sending domain is enabled and its DNS records are configured. The account
-is still on Workers Free, which sends only to preverified destination addresses.
-The operator approved Workers Paid at US$5/month plus usage. Its checkout requires
-payment details and acceptance of the service terms; that manual step is pending.
-No subscription was purchased and no live member account was created. Complete
-paid email activation and real signup/email/login/recovery checks before opening accounts.
+Live checks used a temporary account at an operator-owned Gmail address. Confirmation
+and recovery emails reached the inbox with SPF, DKIM, and DMARC passing. The checks
+covered unverified-login rejection, single-use verification, secure session cookies,
+login, persisted profile edits, CSRF rejection, logout, password reset, old-session
+revocation, old-password rejection, and successful login with the new password.
+The temporary account was deleted and its old session and credentials were rejected.
+Local and GitHub Actions checks also pass (16 tests).
 
-The public site currently redirects www to the apex domain. Worker origin, email links,
-cookies, and API routing therefore use `https://youmeclub.com`. The proposed client is
-loaded after the public phone release, uses the matching email-confirmation API contract,
-and keeps signup closed when the API is unavailable. It does not duplicate phone-demo cards.
+The www host redirects to the apex domain. Worker origin, email links, cookies, and
+API routing use `https://youmeclub.com`. The public client stays closed when the API
+is unavailable and does not duplicate phone-demo cards. Its signup/recovery navigation
+and real sample-audio playback were checked in the public browser.
+
+Phone evidence is separate: the existing demo log records a 33-second inbound call
+on December 12 at 23:31 KST with two-way speech and an age/recording consent prompt.
+The reception log records an earlier 79-second inbound call on December 11 at 11:48 KST.
+These are existing records, not a newly placed test call. A full three-minute cutoff
+test, current reception-prompt end-to-end test, outbound identity approval, and
+telephone-provider account separation have not been established by these checks.
 
 ## Verify locally or in GitHub Actions
 
@@ -55,7 +65,7 @@ A passing test suite does not prove Cloudflare routing or email delivery works.
    The code sends only from hello@youmeclub.com. Wrangler also restricts the binding sender.
    Cloudflare Workers Free can send only to account-verified destinations;
    arbitrary member addresses require Workers Paid. Inspect the current plan and
-   complete the already-approved paid plan activation before sending to new members.
+   Workers Paid is active for this deployment. Recheck the plan only if delivery regresses.
 6. Deploy with MEMBERS_ENABLED=false. Check the /api/capabilities response and D1 migration.
    Use only an owned, authorized test email for initial delivery checks.
 7. After sending is available for the intended members, set MEMBERS_ENABLED=true.
