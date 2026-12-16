@@ -8,6 +8,7 @@ const start=html.indexOf('// v4: relationship-led membership review.'),end=html.
 if(start<0||end<start||!release.includes('const PHONE_DEMO'))throw new Error('SITE_VERSION_MISMATCH');
 html=html.slice(0,start)+release+'\n'+memberClient+'\n'+html.slice(end);
 html=html.replace('noindex,nofollow','index,follow').replace('v4-review-2026-12-11','v6-phone-2026-12-13').replace('U.S. launch concept · English conversations','English AI companionship · Adults 18+');
+html=html.replace('<span>© 2026 YouMeClub · SHIN YOUNG SANG SA</span>','<span>© 2026 YouMeClub · SHIN YOUNG SANG SA</span><span>Shinyoung Sang Sa · Representative: Shin Jung Woo · Business Registration No. 112-03-83983 · 15, Sangam-ro 15-gil, Gangdong-gu, Seoul 05262, Republic of Korea (102-ho) · Mail-order business registration No. 2017-Seoul Gangdong-0466<br>신영상사 · 대표 신정우 · 사업자등록번호 112-03-83983 · 서울특별시 강동구 상암로15길 15, 102호 (05262) · 통신판매업 신고번호 제2017-서울강동-0466호</span>');
 html=html.replaceAll('Website guide · preview','Website guide').replaceAll('웹사이트 안내 · 미리보기','웹사이트 안내');
 html=html.replace('Hello. This preview guide can point you to the walkthrough and pricing. It is not a live human support chat.','This automated guide can help you find the phone demo, memberships, and support. It is not a live human support chat.');
 html=html.replace('Explore the ten AI companion profiles and sample voices. Live calling is still being prepared.','Explore ten AI companions and recorded samples. Try the separate phone demo at +1 (213) 906-0308; paid member calls are not open yet.');
