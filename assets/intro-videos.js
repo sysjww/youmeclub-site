@@ -95,11 +95,29 @@
   function markClickable() {
     document.querySelectorAll('img').forEach(function (img) {
       if (img.dataset.introMarked) return;
-      if (slugForImage(img)) {
+      var slug = slugForImage(img);
+      if (slug) {
         img.dataset.introMarked = '1';
         img.style.cursor = 'pointer';
         img.title = 'Watch introduction video';
         img.setAttribute('aria-label','Watch introduction video');
+        // Clear profile button beside the name (photo itself plays the video).
+        var card = img.closest('article, li, section, div');
+        for (var d = 0; card && d < 6; d++) {
+          var h = card.querySelector('h2, h3, h4');
+          if (h && h.textContent.trim().toLowerCase().indexOf(slug) !== -1) {
+            if (!card.querySelector('[data-profile-btn="' + slug + '"]')) {
+              var a = document.createElement('a');
+              a.href = '#/companion/' + slug;
+              a.textContent = 'View profile';
+              a.setAttribute('data-profile-btn', slug);
+              a.style.cssText = 'display:inline-block;margin-left:10px;padding:4px 14px;border-radius:999px;border:1px solid #e6bc79;color:#e6bc79;font:600 14px/1.6 system-ui,sans-serif;text-decoration:none;vertical-align:middle;cursor:pointer';
+              h.appendChild(a);
+            }
+            break;
+          }
+          card = card.parentElement;
+        }
       }
     });
   }
