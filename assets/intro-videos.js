@@ -82,8 +82,10 @@
     var slug = slugForImage(img);
     if (!slug) return;
     e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
     openIntro(slug);
-  });
+  }, true);
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeIntro();
@@ -96,7 +98,8 @@
       if (slugForImage(img)) {
         img.dataset.introMarked = '1';
         img.style.cursor = 'pointer';
-        img.title = 'Watch introduction';
+        img.title = 'Watch introduction video';
+        img.setAttribute('aria-label','Watch introduction video');
       }
     });
   }
