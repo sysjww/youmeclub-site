@@ -77,9 +77,16 @@
   }
 
   document.addEventListener('click', function (e) {
+    if (overlay && overlay.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('[data-profile-btn], .comp-actions a')) return;
+    var photo = e.target.closest ? e.target.closest('.comp-photo') : null;
     var img = e.target.closest ? e.target.closest('img') : null;
-    if (!img || (overlay && overlay.contains(img))) return;
-    var slug = slugForImage(img);
+    var slug = null;
+    if (photo) {
+      var m = (photo.getAttribute('href') || '').match(/#\/companion\/([a-z]+)/);
+      if (m && INTRO_VIDEOS[m[1]]) slug = m[1];
+    }
+    if (!slug && img) slug = slugForImage(img);
     if (!slug) return;
     e.preventDefault();
     e.stopPropagation();
