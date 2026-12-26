@@ -78,30 +78,7 @@
   if(profile)profile.onsubmit=async event=>{
    event.preventDefault();const submit=profile.querySelector('[type=submit]'),status=$('#profileStatus');submit.disabled=true;
    try{member=(await api('/profile','PATCH',readProfile(profile))).user;
-// Final pricing: five cards, Railbed checkout, selection follows click.
-const PAY_LINK_1M='https://pay.railbed.io/c/55erftdgav';
-const PAY_LINK_LONG='https://pay.railbed.io/c/dqs8mvhey4';
-planCards=function(){
- const monthly=MEMBERSHIP_PLANS.map((p,i)=>`<article class="plan ${i===1?'featured':''}" tabindex="0"><div class="plan-tag">${i===1?'Recommended':'Membership'}</div><h3>${p.minutes} Minutes</h3><div class="price">${money(p.price)}<small> / month</small></div><div class="per">Single month, paid once</div><ul><li>${p.minutes} minutes each membership month</li><li>Choose your AI companion voice</li><li>Adults 18+</li><li>No automatic renewal</li></ul><a class="btn ${i===1?'primary':''}" href="${PAY_LINK_1M}">Pay by card</a></article>`).join('');
- const termCard=(months,discount)=>`<article class="plan" tabindex="0"><div class="plan-tag">Save ${discount}%</div><h3>${months} Months</h3><div class="price">Save ${discount}%<small> upfront</small></div><div class="per">Paid once for ${months} months</div><ul>${MEMBERSHIP_PLANS.map(p=>`<li>${p.minutes} minutes — ${{6:{30:'$102.60',100:'$279.30',200:'$507.30'},12:{30:'$194.40',100:'$529.20',200:'$961.20'}}[months][p.minutes]}</li>`).join('')}<li>Minutes refresh each membership month</li><li>No automatic renewal</li></ul><a class="btn" href="${PAY_LINK_LONG}">Pay by card</a></article>`;
- return `<div class="pricing-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${monthly}${termCard(6,5)}${termCard(12,10)}</div>`;
-};
-membershipNotes=function(){return `<div class="billing-note"><strong>Pay once. No automatic renewal.</strong><p>30 minutes: $18 per membership month. 100 minutes: $49. 200 minutes: $89. Save 5% with six months prepaid; save 10% with one year prepaid. Minutes refresh each membership month and do not roll over. Card checkout is open. All refunds are paid in USDC (a U.S. dollar stablecoin) to a Polygon wallet address you provide; refunds are not returned to your payment card.</p></div>`;};
-document.addEventListener('click',e=>{
- const card=e.target.closest('.pricing-grid .plan'); if(!card)return;
- document.querySelectorAll('.pricing-grid .plan').forEach(c=>{c.classList.remove('featured');const b=c.querySelector('.btn');if(b)b.classList.remove('primary');});
- card.classList.add('featured');const btn=card.querySelector('.btn');if(btn)btn.classList.add('primary');
-});
-document.addEventListener('keydown',e=>{
- if(e.key!=='Enter'&&e.key!==' ')return;
- const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card||e.target.closest('a'))return;
- e.preventDefault();card.click();
-});
-// Remove any language button, keep header English only.
-const __shellBase=renderShell;
-renderShell=function(){__shellBase();document.querySelectorAll('.lang,[data-lang],#language,#langToggle').forEach(e=>e.remove());};
-
-renderShell();renderPage(route(),false);$('#profileStatus').textContent=L('Your profile is saved.',' .');}catch(error){status.textContent=message(error);}finally{submit.disabled=false;}
+$('#profileStatus').textContent=L('Your profile is saved.',' .');}catch(error){status.textContent=message(error);}finally{submit.disabled=false;}
   };
   const deletion=$('#deleteAccountForm');
   if(deletion)deletion.onsubmit=async event=>{
@@ -119,30 +96,7 @@ renderShell();renderPage(route(),false);$('#profileStatus').textContent=L('Your 
     if(path==='/verify-email'||path==='/reset-password'){
      if(path==='/reset-password')member=null;
      history.replaceState(null,'',location.pathname+location.search+'#/login');
-// Final pricing: five cards, Railbed checkout, selection follows click.
-const PAY_LINK_1M='https://pay.railbed.io/c/55erftdgav';
-const PAY_LINK_LONG='https://pay.railbed.io/c/dqs8mvhey4';
-planCards=function(){
- const monthly=MEMBERSHIP_PLANS.map((p,i)=>`<article class="plan ${i===1?'featured':''}" tabindex="0"><div class="plan-tag">${i===1?'Recommended':'Membership'}</div><h3>${p.minutes} Minutes</h3><div class="price">${money(p.price)}<small> / month</small></div><div class="per">Single month, paid once</div><ul><li>${p.minutes} minutes each membership month</li><li>Choose your AI companion voice</li><li>Adults 18+</li><li>No automatic renewal</li></ul><a class="btn ${i===1?'primary':''}" href="${PAY_LINK_1M}">Pay by card</a></article>`).join('');
- const termCard=(months,discount)=>`<article class="plan" tabindex="0"><div class="plan-tag">Save ${discount}%</div><h3>${months} Months</h3><div class="price">Save ${discount}%<small> upfront</small></div><div class="per">Paid once for ${months} months</div><ul>${MEMBERSHIP_PLANS.map(p=>`<li>${p.minutes} minutes — ${{6:{30:'$102.60',100:'$279.30',200:'$507.30'},12:{30:'$194.40',100:'$529.20',200:'$961.20'}}[months][p.minutes]}</li>`).join('')}<li>Minutes refresh each membership month</li><li>No automatic renewal</li></ul><a class="btn" href="${PAY_LINK_LONG}">Pay by card</a></article>`;
- return `<div class="pricing-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${monthly}${termCard(6,5)}${termCard(12,10)}</div>`;
-};
-membershipNotes=function(){return `<div class="billing-note"><strong>Pay once. No automatic renewal.</strong><p>30 minutes: $18 per membership month. 100 minutes: $49. 200 minutes: $89. Save 5% with six months prepaid; save 10% with one year prepaid. Minutes refresh each membership month and do not roll over. Card checkout is open. All refunds are paid in USDC (a U.S. dollar stablecoin) to a Polygon wallet address you provide; refunds are not returned to your payment card.</p></div>`;};
-document.addEventListener('click',e=>{
- const card=e.target.closest('.pricing-grid .plan'); if(!card)return;
- document.querySelectorAll('.pricing-grid .plan').forEach(c=>{c.classList.remove('featured');const b=c.querySelector('.btn');if(b)b.classList.remove('primary');});
- card.classList.add('featured');const btn=card.querySelector('.btn');if(btn)btn.classList.add('primary');
-});
-document.addEventListener('keydown',e=>{
- if(e.key!=='Enter'&&e.key!==' ')return;
- const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card||e.target.closest('a'))return;
- e.preventDefault();card.click();
-});
-// Remove any language button, keep header English only.
-const __shellBase=renderShell;
-renderShell=function(){__shellBase();document.querySelectorAll('.lang,[data-lang],#language,#langToggle').forEach(e=>e.remove());};
 
-renderShell();renderPage(route(),false);
      $('#authStatus').textContent=path==='/verify-email'?L('Email confirmed. You can sign in now.','  . .'):L('Password updated. Sign in with your new password.',' .   .');
     }else status.textContent=L('If an eligible account exists, an email is on its way. Check your inbox and spam folder.','    .   .');
    }catch(error){status.textContent=message(error);}finally{submit.disabled=false;}
@@ -159,7 +113,7 @@ renderShell();renderPage(route(),false);
   return '<p>'+L('Membership terms · December 27, 2026.','  · 2026 12 13.')+'</p><h2>'+L('AI companionship for adults','  AI ')+'</h2><p>'+
    L('YouMeClub is for adults aged 18 and over. All companions are fictional adult AI characters. The service provides non-explicit friendship and romance, not human matchmaking, therapy, professional advice, or emergency support.','YouMeClub  18   .     AI .         ·· ·   .')+'</p><h2>'+L('Accounts and phone demo','   ')+'</h2><p>'+
    L('A free profile requires a valid email, email confirmation, and agreement to these terms. You are responsible for keeping your password private. The phone demo lasts up to three minutes and requires age confirmation and recording/transcription consent during the call. Carrier charges may apply. Creating a profile does not purchase minutes or activate paid service.','     ,    .   .    3     ·  .     .         .')+'</p><h2>'+L('Paid membership terms','  ')+'</h2><p>'+
-   L('Card checkout is open. Prices are $18 for 30 minutes, $49 for 100 minutes, and $89 for 200 minutes per membership month. Six months prepaid saves 5%; one year prepaid saves 10%. Minutes refresh each membership month and do not roll over. No automatic renewal. Applicable taxes must be shown before purchase.','    .   30 $18, 100 $49, 200 $89. 6  5%, 1  10%       .   .     .')+'</p><h2>'+L('Cancellation and refunds',' ')+'</h2><p>'+
+   L('Card checkout is open. Prices are $18 for 30 minutes, $49 for 100 minutes, and $89 for 200 minutes per membership month. Six months prepaid saves 5%; one year prepaid saves 10%. Minutes refresh each membership month and do not roll over. No automatic renewal. Applicable taxes must be shown before purchase. After payment is confirmed, your chosen companion and minutes activate automatically on your account. To change companions during your term, email hello@youmeclub.com from your purchase email and we will switch your companion.','    .   30 $18, 100 $49, 200 $89. 6  5%, 1  10%       .   .     .')+'</p><h2>'+L('Cancellation and refunds',' ')+'</h2><p>'+
    L('Ordinary cancellation keeps access through the current membership month. Refunds cover future full membership months that have not started, using the discounted amount actually paid. If you request within seven days and have used no paid benefit, a full refund applies. Duplicate charges, service not supplied, material failures, and mandatory legal rights are handled separately. All refunds are paid in USDC (a U.S. dollar stablecoin) to a Polygon wallet address you provide; refunds are not returned to your payment card. If you are in immediate danger call 911. If you are in crisis in the United States, call or text 988. YouMeClub is not an emergency, medical, or therapy service. Calls are recorded and transcribed only after consent at the start of the call. Operator: Shinyoung Sang Sa, Representative Shin Jung Woo, 15, Sangam-ro 15-gil, Gangdong-gu, Seoul 05262, Republic of Korea. Contact hello@youmeclub.com to cancel or request a refund; we reply to confirm and the cancellation takes effect at the end of the current membership month unless a refund rule above applies.','                .   7        .  ·· ·   . hello@youmeclub.com .')+'</p>';
  };
  renderPage=function(r=route(),focus=true){
@@ -171,25 +125,53 @@ renderShell();renderPage(route(),false);
   if(notice)notice.innerHTML='<strong>AI PARTNERS & FRIENDS · 18+</strong> · '+L('Explore the voices. Try the phone demo. Card checkout is open for 1-month, 6-month and 1-year plans.','    .     .');
  };
  
-// Final pricing: five cards, Railbed checkout, selection follows click.
-const PAY_LINK_1M='https://pay.railbed.io/c/55erftdgav';
-const PAY_LINK_LONG='https://pay.railbed.io/c/dqs8mvhey4';
+// Final pricing: five cards. Logged-in checkout auto-activates the chosen companion.
 planCards=function(){
- const monthly=MEMBERSHIP_PLANS.map((p,i)=>`<article class="plan ${i===1?'featured':''}" tabindex="0"><div class="plan-tag">${i===1?'Recommended':'Membership'}</div><h3>${p.minutes} Minutes</h3><div class="price">${money(p.price)}<small> / month</small></div><div class="per">Single month, paid once</div><ul><li>${p.minutes} minutes each membership month</li><li>Choose your AI companion voice</li><li>Adults 18+</li><li>No automatic renewal</li></ul><a class="btn ${i===1?'primary':''}" href="${PAY_LINK_1M}">Pay by card</a></article>`).join('');
- const termCard=(months,discount)=>`<article class="plan" tabindex="0"><div class="plan-tag">Save ${discount}%</div><h3>${months} Months</h3><div class="price">Save ${discount}%<small> upfront</small></div><div class="per">Paid once for ${months} months</div><ul>${MEMBERSHIP_PLANS.map(p=>`<li>${p.minutes} minutes — ${{6:{30:'$102.60',100:'$279.30',200:'$507.30'},12:{30:'$194.40',100:'$529.20',200:'$961.20'}}[months][p.minutes]}</li>`).join('')}<li>Minutes refresh each membership month</li><li>No automatic renewal</li></ul><a class="btn" href="${PAY_LINK_LONG}">Pay by card</a></article>`;
- return `<div class="pricing-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${monthly}${termCard(6,5)}${termCard(12,10)}</div>`;
+ const monthly=MEMBERSHIP_PLANS.map((p,i)=>`<article class="plan ${i===1?'featured':''}" tabindex="0"><div class="plan-tag">${i===1?'Recommended':'Membership'}</div><h3>${p.minutes} Minutes</h3><div class="price">${money(p.price)}<small> / month</small></div><div class="per">Single month, paid once</div><ul><li>${p.minutes} minutes each membership month</li><li>Your chosen AI companion, activated automatically after payment</li><li>Adults 18+</li><li>No automatic renewal</li></ul><button type="button" class="btn ${i===1?'primary':''}" data-checkout-plan="${p.minutes}-1">Pay by card</button></article>`).join('');
+ const termCard=(months,discount)=>`<article class="plan" tabindex="0"><div class="plan-tag">Save ${discount}%</div><h3>${months} Months</h3><div class="price">Save ${discount}%<small> upfront</small></div><div class="per">Paid once for ${months} months</div><ul>${MEMBERSHIP_PLANS.map(p=>`<li>${p.minutes} minutes — ${{6:{30:'$102.60',100:'$279.30',200:'$507.30'},12:{30:'$194.40',100:'$529.20',200:'$961.20'}}[months][p.minutes]} <button type="button" class="btn" data-checkout-plan="${p.minutes}-${months}">Pay by card</button></li>`).join('')}<li>Minutes refresh each membership month</li><li>No automatic renewal</li></ul></article>`;
+ return `<div class="pricing-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${monthly}${termCard(6,5)}${termCard(12,10)}</div><p class="small" data-checkout-status role="status"></p>`;
 };
-membershipNotes=function(){return `<div class="billing-note"><strong>Pay once. No automatic renewal.</strong><p>30 minutes: $18 per membership month. 100 minutes: $49. 200 minutes: $89. Save 5% with six months prepaid; save 10% with one year prepaid. Minutes refresh each membership month and do not roll over. Card checkout is open. All refunds are paid in USDC (a U.S. dollar stablecoin) to a Polygon wallet address you provide; refunds are not returned to your payment card.</p></div>`;};
-document.addEventListener('click',e=>{
- const card=e.target.closest('.pricing-grid .plan'); if(!card)return;
+membershipNotes=function(){return `<div class="billing-note"><strong>Pay once. No automatic renewal.</strong><p>Sign in first, choose your companion in your profile, then pay: your companion and minutes activate automatically once payment is confirmed. To change companions later, email hello@youmeclub.com from your purchase email and we will switch it. 30 minutes: $18 per membership month. 100 minutes: $49. 200 minutes: $89. Save 5% with six months prepaid; save 10% with one year prepaid. Minutes refresh each membership month and do not roll over. All refunds are paid in USDC (a U.S. dollar stablecoin) to a Polygon wallet address you provide; refunds are not returned to your payment card.</p></div>`;};
+document.addEventListener('click',async e=>{
+ const pay=e.target.closest&&e.target.closest('[data-checkout-plan]');
+ if(pay){
+  e.preventDefault();
+  const status=document.querySelector('[data-checkout-status]');
+  if(!member){location.hash='/login';return;}
+  pay.disabled=true;if(status)status.textContent='Opening secure card checkout…';
+  try{
+   const value=await api('/checkout','POST',{plan:pay.dataset.checkoutPlan,companion:member.profile.companion});
+   if(value&&value.url){location.href=value.url;return;}
+   throw new Error('CHECKOUT_FAILED');
+  }catch(error){pay.disabled=false;if(status)status.textContent='Checkout could not open. Please try again, or email hello@youmeclub.com.';}
+  return;
+ }
+ const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card)return;
  document.querySelectorAll('.pricing-grid .plan').forEach(c=>{c.classList.remove('featured');const b=c.querySelector('.btn');if(b)b.classList.remove('primary');});
  card.classList.add('featured');const btn=card.querySelector('.btn');if(btn)btn.classList.add('primary');
 });
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'&&e.key!==' ')return;
- const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card||e.target.closest('a'))return;
+ const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card||e.target.closest('a,button'))return;
  e.preventDefault();card.click();
 });
+// Account page: show live entitlement instead of fixed zero.
+const __accountBase=accountPage;
+accountPage=function(){
+ const html=__accountBase();
+ if(!member)return html;
+ setTimeout(async()=>{
+  try{
+   const value=await api('/me/entitlement');
+   const box=document.querySelector('.account-stat');if(!box)return;
+   const ent=value&&value.entitlement;
+   if(ent){const name=ent.companion.charAt(0).toUpperCase()+ent.companion.slice(1);
+    box.innerHTML='<span>Active companion</span><strong>'+escape(name)+' · '+ent.minutes+' minutes / month</strong><p>Active until '+new Date(ent.ends_at*1000).toLocaleDateString('en-US')+'. To change companions, email hello@youmeclub.com from your purchase email.</p>';}
+   else box.innerHTML='<span>Call balance</span><strong>0 minutes</strong><p>No active plan yet. Choose a plan below and pay by card; your companion activates automatically after payment.</p><a class="btn primary" href="#/pricing">See plans</a>';
+  }catch(error){}
+ },0);
+ return html;
+};
 // Remove any language button, keep header English only.
 const __shellBase=renderShell;
 renderShell=function(){__shellBase();document.querySelectorAll('.lang,[data-lang],#language,#langToggle').forEach(e=>e.remove());};
