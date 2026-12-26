@@ -2,16 +2,16 @@
 // Mapping is explicit and whitelisted so a photo can never play another model.
 (function () {
   var INTRO_VIDEOS = {
-    emma:   { name: 'Emma',   src: 'videos/emma.mp4' },
-    sofia:  { name: 'Sofia',  src: 'videos/sofia.mp4' },
-    maya:   { name: 'Maya',   src: 'videos/maya.mp4' },
-    elena:  { name: 'Elena',  src: 'videos/elena.mp4' },
-    rose:   { name: 'Rose',   src: 'videos/rose.mp4' },
-    liam:   { name: 'Liam',   src: 'videos/liam.mp4' },
-    marcus: { name: 'Marcus', src: 'videos/marcus.mp4' },
-    diego:  { name: 'Diego',  src: 'videos/diego.mp4' },
-    robert: { name: 'Robert', src: 'videos/robert.mp4' },
-    james:  { name: 'James',  src: 'videos/james.mp4' }
+    emma:   { name: 'Emma',   src: 'videos/emma-intro.mp4' },
+    sofia:  { name: 'Sofia',  src: 'videos/sofia-intro.mp4' },
+    maya:   { name: 'Maya',   src: 'videos/maya-intro.mp4' },
+    elena:  { name: 'Elena',  src: 'videos/elena-intro.mp4' },
+    rose:   { name: 'Rose',   src: 'videos/rose-intro.mp4' },
+    liam:   { name: 'Liam',   src: 'videos/liam-intro.mp4' },
+    marcus: { name: 'Marcus', src: 'videos/marcus-intro.mp4' },
+    diego:  { name: 'Diego',  src: 'videos/diego-intro.mp4' },
+    robert: { name: 'Robert', src: 'videos/robert-intro.mp4' },
+    james:  { name: 'James',  src: 'videos/james-intro.mp4' }
   };
 
   function slugForImage(img) {
