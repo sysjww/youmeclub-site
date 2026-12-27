@@ -11,7 +11,7 @@
   EMAIL_UNAVAILABLE:['The email could not be sent. Try sending a new confirmation email shortly.','  .      .'],
   INVALID_EMAIL:['Enter a valid email address.','  .'],
   PASSWORD_REQUIRED:['Use a password between 12 and 128 characters.',' 12~128 .'],
-  INVALID_LOGIN:['Sign-in failed. The email or password is incorrect. Check Caps Lock, or use Forgot your password below.',''],
+  INVALID_LOGIN:['Sign-in failed. The email or password is incorrect. Check Caps Lock. New to YouMeClub? You must create a free profile first — use the Join free button below. Already joined? Use Forgot your password.',''],
   TRY_LATER:['Too many attempts. Please wait 15 minutes and try again.',''],
   REGISTRATION_FIELDS_REQUIRED:['Sign-up failed. Complete every field, use a password of 12-128 characters, and tick both boxes.',''],
   INVALID_PROFILE:['Sign-up failed. Choose a nickname, companion, and relationship preference.',''],
@@ -28,7 +28,7 @@
   if(!ready())return oldAuth(signup,q);
   const chosen=q.get('companion');
   return head(L('Your YouMeClub',' YouMeClub'),signup?L('Make yourself at home.','  .'):L('Welcome back.','  .'))+
-   '<div class="wrap member-layout"><div>'+serverNotice()+'<form id="authForm" class="form">'+
+   '<div class="wrap member-layout"><div>'+serverNotice()+(signup?'<div class="billing-note"><strong>Joining is free. Three steps:</strong><p>1. Fill in this form and press Create my profile. 2. Open the confirmation email we send you and confirm. 3. Sign in with the same email and password.</p></div>':'<div class="billing-note"><strong>New to YouMeClub?</strong><p>You need a free profile before you can sign in. Signing in alone does not create an account.</p><p><a class="btn primary" href="#/signup">Join free — create my profile</a></p><p>Already joined and confirmed your email? Sign in below.</p></div>')+'<form id="authForm" class="form">'+
    '<div class="field"><label for="memberEmail">'+L('Email','')+'</label><input id="memberEmail" name="email" type="email" maxlength="254" required autocomplete="email"></div>'+
    '<div class="field"><label for="memberPassword">'+L('Password','')+'</label><input id="memberPassword" name="password" type="password" '+(signup?'minlength="12"':'')+' maxlength="128" required autocomplete="'+(signup?'new-password':'current-password')+'"><label class="check"><input type="checkbox" data-show-password="memberPassword"><span>Show password</span></label><p class="small">'+L('Use 12–128 characters and a password you do not use elsewhere.','12~128,      .')+'</p></div>'+
    (signup?profileFields({companion:C.some(c=>c.slug===chosen)?chosen:'emma'})+
@@ -37,7 +37,7 @@
    '<p><a href="#/terms">'+L('Terms',' ')+'</a> · <a href="#/privacy">'+L('Privacy','')+'</a></p>':'')+
    button(signup?L('Create my profile',''):L('Sign in',''))+
    '<p id="authStatus" class="form-status" role="status"></p></form>'+
-   '<p><a href="#/'+(signup?'login':'signup')+'">'+(signup?L('Already have an account? Sign in','  ? '):L('Create a free profile',' '))+'</a></p>'+
+   '<p><a class="btn" href="#/'+(signup?'login':'signup')+'">'+(signup?L('Already have an account? Sign in','  ? '):L('Join free — create my profile',' '))+'</a></p>'+
    '<p><a href="#/forgot">'+L('Forgot your password?',' ?')+'</a> · <a href="#/verify">'+L('Resend email confirmation','   ')+'</a></p></div>'+
    '<aside class="request-side"><h2>'+L('Your companion.<br>Your choices.',' ,<br> .')+'</h2><p>'+L('Save your chosen AI companion, nickname, and interests. Edit your profile or delete your account at any time.','AI ·· .       .')+'</p><a class="btn" href="#/demo">'+L('Try the free demo','  ')+'</a></aside></div>';
  };
@@ -59,7 +59,7 @@
    '<form class="form" id="emailActionForm" data-page="'+page+'">'+
    (reset?'<div class="field"><label for="newPassword">'+L('New password',' ')+'</label><input id="newPassword" name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"><label class="check"><input type="checkbox" data-show-password="newPassword"><span>Show password</span></label></div>':
    verify?'<p>'+L('Confirm this email address for your YouMeClub account.','   YouMeClub    .')+'</p>':
-   '<p>'+L('Enter your email to request a fresh link. If an eligible account exists, we will send instructions.','    .      .')+'</p><div class="field"><label for="recoveryEmail">'+L('Email','')+'</label><input id="recoveryEmail" name="email" type="email" required maxlength="254" autocomplete="email"></div>')+
+   '<p>'+L('Enter your email to request a fresh link. If an eligible account exists, we will send instructions.','    .      .')+'</p><div class="billing-note"><strong>Never joined YouMeClub?</strong><p>No email will arrive, because there is no account to reset. Create a free profile first.</p><p><a class="btn primary" href="#/signup">Join free — create my profile</a></p></div><div class="field"><label for="recoveryEmail">'+L('Email','')+'</label><input id="recoveryEmail" name="email" type="email" required maxlength="254" autocomplete="email"></div>')+
    button(reset?L('Save new password','  '):verify?L('Confirm email',' '):L('Send email',' '))+
    '<p id="emailStatus" role="status"></p></form><p><a href="#/login">'+L('Back to sign in',' ')+'</a></p></div>';
  }
