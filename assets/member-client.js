@@ -149,9 +149,9 @@ document.addEventListener('click',async e=>{
    if(!member){location.hash='/login';return;}
    const term=pay.dataset.checkoutTerm;const picked=term?pay.closest('.plan')?.querySelector(`input[name="term-minutes-${term}"]:checked`):null;const plan=term?((picked?picked.value:'100')+'-'+term):pay.dataset.checkoutPlan;
    const value=await api('/checkout','POST',{plan,companion:member.profile.companion});
-   if(value&&value.url){location.href=value.url;return;}
+   if(value&&value.url){if(status)status.textContent='Opening secure card checkout with '+(value.provider||'our card provider')+' — $'+(value.amount||'')+' USD. Enter your card details on the next page and confirm. You pay once; there is no automatic renewal.';location.href=value.url;return;}
    throw new Error('CHECKOUT_FAILED');
-  }catch(error){pay.disabled=false;if(status)status.textContent='Checkout could not open ('+(error.message||'error')+'). Please try again, or email hello@youmeclub.com.';}
+  }catch(error){pay.disabled=false;if(status)status.textContent=error.message==='NO_CARD_PROVIDER'?'Card payment is not available in your country right now. You have not been charged. Please email hello@youmeclub.com and we will help you pay another way.':'Checkout could not open. You have not been charged. Please try again, or email hello@youmeclub.com.';}
   return;
  }
  const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card)return;
