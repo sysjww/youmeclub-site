@@ -131,12 +131,13 @@ $('#profileStatus').textContent=L('Your profile is saved.',' .');}catch(error){s
 // Final pricing: five cards. Logged-in checkout auto-activates the chosen companion.
 planCards=function(){
  const monthly=MEMBERSHIP_PLANS.map((p,i)=>`<article class="plan ${i===1?'featured':''}" tabindex="0"><div class="plan-tag">${i===1?'Recommended':'Membership'}</div><h3>${p.minutes} Minutes</h3><div class="price">${money(p.price)}<small> / month</small></div><div class="per">Single month, paid once</div><ul><li>${p.minutes} minutes each membership month</li><li>Your chosen AI companion, activated automatically after payment</li><li>Adults 18+</li><li>No automatic renewal</li></ul><button type="button" class="btn ${i===1?'primary':''}" data-checkout-plan="${p.minutes}-1">Pay by card</button></article>`).join('');
- const termCard=(months,discount)=>`<article class="plan" tabindex="0"><div class="plan-tag">Save ${discount}%</div><h3>${months} Months</h3><div class="price">Save ${discount}%<small> upfront</small></div><div class="per">Paid once for ${months} months</div><ul>${MEMBERSHIP_PLANS.map(p=>`<li>${p.minutes} minutes — ${{6:{30:'$102.60',100:'$279.30',200:'$507.30'},12:{30:'$194.40',100:'$529.20',200:'$961.20'}}[months][p.minutes]} <button type="button" class="btn" data-checkout-plan="${p.minutes}-${months}">Pay by card</button></li>`).join('')}<li>Minutes refresh each membership month</li><li>No automatic renewal</li></ul></article>`;
- return `<div class="pricing-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${monthly}${termCard(6,5)}${termCard(12,10)}</div><p class="small" data-checkout-status role="status"></p>`;
+ const TERM_PRICES={6:{30:'$102.60',100:'$279.30',200:'$507.30'},12:{30:'$194.40',100:'$529.20',200:'$961.20'}};
+ const termCard=(months,discount)=>`<article class="plan" tabindex="0"><div class="plan-tag">Save ${discount}%</div><h3>${months} Months</h3><div class="price">Save ${discount}%<small> upfront</small></div><div class="per">Paid once for ${months} months</div><fieldset class="term-minutes" style="border:0;margin:0;padding:0"><legend class="small">Minutes each month</legend>${MEMBERSHIP_PLANS.map(p=>`<label style="display:block;padding:.35rem 0"><input type="radio" name="term-minutes-${months}" value="${p.minutes}"${p.minutes===100?' checked':''}> ${p.minutes} minutes — ${TERM_PRICES[months][p.minutes]} total</label>`).join('')}</fieldset><ul><li>Minutes refresh each membership month</li><li>Your chosen AI companion, activated automatically after payment</li><li>No automatic renewal</li></ul><button type="button" class="btn" data-checkout-term="${months}">Pay by card</button></article>`;
+ return `<div class="pricing-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${monthly}${termCard(6,5)}${termCard(12,10)}</div><p class="small" data-checkout-status role="status"></p><div class="billing-note"><strong>How payment works</strong><p>1. Sign in and choose your companion in your profile. 2. Pick a plan above and press Pay by card. 3. A secure checkout page opens — enter your card details there and confirm. You pay once for the plan you picked; there is no automatic renewal. As soon as payment is confirmed, your companion and minutes activate automatically on your account.</p></div>`;
 };
 membershipNotes=function(){return `<div class="billing-note"><strong>Pay once. No automatic renewal.</strong><p>Sign in first, choose your companion in your profile, then pay: your companion and minutes activate automatically once payment is confirmed. To change companions later, email hello@youmeclub.com from your purchase email and we will switch it. 30 minutes: $18 per membership month. 100 minutes: $49. 200 minutes: $89. Save 5% with six months prepaid; save 10% with one year prepaid. Minutes refresh each membership month and do not roll over. All refunds are paid in USDC (a U.S. dollar stablecoin) to a Polygon wallet address you provide; refunds are not returned to your payment card.</p></div>`;};
 document.addEventListener('click',async e=>{
- const pay=e.target.closest&&e.target.closest('[data-checkout-plan]');
+ const pay=e.target.closest&&e.target.closest('[data-checkout-plan],[data-checkout-term]');
  if(pay){
   e.preventDefault();
   const status=document.querySelector('[data-checkout-status]');
@@ -145,7 +146,8 @@ document.addEventListener('click',async e=>{
   try{
    member=(await api('/me')).user;
    if(!member){location.hash='/login';return;}
-   const value=await api('/checkout','POST',{plan:pay.dataset.checkoutPlan,companion:member.profile.companion});
+   const term=pay.dataset.checkoutTerm;const picked=term?pay.closest('.plan')?.querySelector(`input[name="term-minutes-${term}"]:checked`):null;const plan=term?((picked?picked.value:'100')+'-'+term):pay.dataset.checkoutPlan;
+   const value=await api('/checkout','POST',{plan,companion:member.profile.companion});
    if(value&&value.url){location.href=value.url;return;}
    throw new Error('CHECKOUT_FAILED');
   }catch(error){pay.disabled=false;if(status)status.textContent='Checkout could not open ('+(error.message||'error')+'). Please try again, or email hello@youmeclub.com.';}
@@ -157,7 +159,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'&&e.key!==' ')return;
- const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card||e.target.closest('a,button'))return;
+ const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card||e.target.closest('a,button,input,label'))return;
  e.preventDefault();card.click();
 });
 // Account page: show live entitlement instead of fixed zero.
