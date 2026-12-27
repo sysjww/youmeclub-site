@@ -7,6 +7,8 @@ import worker from '../worker.mjs';
 function fixture() {
  const sqlite=new DatabaseSync(':memory:');
  sqlite.exec(readFileSync(new URL('../migrations/0001_members.sql',import.meta.url),'utf8'));
+ sqlite.exec(readFileSync(new URL('../migrations/0002_entitlements.sql',import.meta.url),'utf8'));
+ sqlite.exec(readFileSync(new URL('../migrations/0003_audit_events.sql',import.meta.url),'utf8'));
  const db={
   prepare(sql) {
    const make=args=>({
@@ -183,4 +185,36 @@ test('scheduled retention removes expired records and only old unverified accoun
  assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM users').get().n,1);
  assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM sessions').get().n,0);
  assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM rate_limits').get().n,0);
+});
+
+test('checkout session carries companion and paid webhook auto-activates once',async()=>{
+ const f=fixture();
+ f.env.RAILBED_SECRET_KEY='test-secret';f.env.RAILBED_WEBHOOK_SECRET='test-webhook-secret';
+ const session=await f.verified();
+ const originalFetch=globalThis.fetch;let sent=null;
+ globalThis.fetch=async(url,opts)=>{sent={url,body:JSON.parse(opts.body)};
+  return new Response(JSON.stringify({url:'https://pay.railbed.io/checkout/test'}),{status:200,headers:{'Content-Type':'application/json'}});};
+ try{
+  const auth={'Cookie':session.cookie,'X-CSRF-Token':session.csrf};
+  const out=await f.request('/checkout','POST',{plan:'100-6',companion:'maya'},auth);
+  assert.equal(out.status,200);assert.equal(out.body.url,'https://pay.railbed.io/checkout/test');
+  assert.equal(sent.body.amount,27930);assert.equal(sent.body.metadata.companion,'maya');
+  assert.equal(sent.body.metadata.user_id,session.user.id);
+  assert.equal((await f.request('/checkout','POST',{plan:'100-6',companion:'maya'})).status,401);
+  const event=JSON.stringify({type:'payment.paid',data:{id:'pay_test_1',metadata:sent.body.metadata}});
+  const t=Math.floor(Date.now()/1000);
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(f.env.RAILBED_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const sig=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(t+'.'+event))),b=>b.toString(16).padStart(2,'0')).join('');
+  const hook=()=>worker.fetch(new Request('https://youmeclub.com/api/railbed/webhook',{method:'POST',
+   headers:{'Content-Type':'application/json','Railbed-Signature':'t='+t+',v1='+sig},body:event}),f.env);
+  assert.equal((await hook()).status,200);
+  assert.equal((await hook()).status,200);
+  assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM entitlements').get().n,1);
+  const mine=await f.request('/me/entitlement','GET',undefined,{'Cookie':session.cookie});
+  assert.equal(mine.body.entitlement.companion,'maya');
+  assert.equal(mine.body.entitlement.minutes,100);assert.equal(mine.body.entitlement.months,6);
+  const bad=await worker.fetch(new Request('https://youmeclub.com/api/railbed/webhook',{method:'POST',
+   headers:{'Content-Type':'application/json','Railbed-Signature':'t='+t+',v1='+'0'.repeat(64)},body:event}),f.env);
+  assert.equal(bad.status,401);
+ }finally{globalThis.fetch=originalFetch;}
 });
