@@ -11,6 +11,10 @@
   EMAIL_UNAVAILABLE:['The email could not be sent. Try sending a new confirmation email shortly.','  .      .'],
   INVALID_EMAIL:['Enter a valid email address.','  .'],
   PASSWORD_REQUIRED:['Use a password between 12 and 128 characters.',' 12~128 .'],
+  INVALID_LOGIN:['Sign-in failed. The email or password is incorrect. Check Caps Lock, or use Forgot your password below.',''],
+  TRY_LATER:['Too many attempts. Please wait 15 minutes and try again.',''],
+  REGISTRATION_FIELDS_REQUIRED:['Sign-up failed. Complete every field, use a password of 12-128 characters, and tick both boxes.',''],
+  INVALID_PROFILE:['Sign-up failed. Choose a nickname, companion, and relationship preference.',''],
   DELETE_CONFIRMATION_REQUIRED:['Enter your password and confirm account deletion.','    .']
  };
  const message=e=>errors[e.message]?T(errors[e.message]):apiError(e);
@@ -26,7 +30,7 @@
   return head(L('Your YouMeClub',' YouMeClub'),signup?L('Make yourself at home.','  .'):L('Welcome back.','  .'))+
    '<div class="wrap member-layout"><div>'+serverNotice()+'<form id="authForm" class="form">'+
    '<div class="field"><label for="memberEmail">'+L('Email','')+'</label><input id="memberEmail" name="email" type="email" maxlength="254" required autocomplete="email"></div>'+
-   '<div class="field"><label for="memberPassword">'+L('Password','')+'</label><input id="memberPassword" name="password" type="password" '+(signup?'minlength="12"':'')+' maxlength="128" required autocomplete="'+(signup?'new-password':'current-password')+'"><p class="small">'+L('Use 12–128 characters and a password you do not use elsewhere.','12~128,      .')+'</p></div>'+
+   '<div class="field"><label for="memberPassword">'+L('Password','')+'</label><input id="memberPassword" name="password" type="password" '+(signup?'minlength="12"':'')+' maxlength="128" required autocomplete="'+(signup?'new-password':'current-password')+'"><label class="check"><input type="checkbox" data-show-password="memberPassword"><span>Show password</span></label><p class="small">'+L('Use 12–128 characters and a password you do not use elsewhere.','12~128,      .')+'</p></div>'+
    (signup?profileFields({companion:C.some(c=>c.slug===chosen)?chosen:'emma'})+
    '<label class="check"><input type="checkbox" name="adult" required><span>'+L('I am 18 or older and understand every companion is fictional AI.',' 18     AI .')+'</span></label>'+
    '<label class="check"><input type="checkbox" name="acceptedTerms" required><span>'+L('I agree to the membership terms and have read the privacy notice. Creating a profile does not purchase call time.','     .      .')+'</span></label>'+
@@ -53,7 +57,7 @@
   const title=reset?L('Choose a new password.','  .'):verify?L('Confirm your email.',' .'):page==='verify'?L('Check your inbox.',' .'):L('Reset your password.',' .');
   return head(L('Your account',' '),title)+'<div class="wrap narrow">'+serverNotice()+
    '<form class="form" id="emailActionForm" data-page="'+page+'">'+
-   (reset?'<div class="field"><label for="newPassword">'+L('New password',' ')+'</label><input id="newPassword" name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div>':
+   (reset?'<div class="field"><label for="newPassword">'+L('New password',' ')+'</label><input id="newPassword" name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"><label class="check"><input type="checkbox" data-show-password="newPassword"><span>Show password</span></label></div>':
    verify?'<p>'+L('Confirm this email address for your YouMeClub account.','   YouMeClub    .')+'</p>':
    '<p>'+L('Enter your email to request a fresh link. If an eligible account exists, we will send instructions.','    .      .')+'</p><div class="field"><label for="recoveryEmail">'+L('Email','')+'</label><input id="recoveryEmail" name="email" type="email" required maxlength="254" autocomplete="email"></div>')+
    button(reset?L('Save new password','  '):verify?L('Confirm email',' '):L('Send email',' '))+
@@ -65,14 +69,14 @@
   if(auth)auth.onsubmit=async event=>{
    event.preventDefault();if(!ready())return;
    const data=new FormData(auth),signup=!!auth.elements.nickname,submit=auth.querySelector('[type=submit]'),status=$('#authStatus');
-   submit.disabled=true;status.textContent=L('Please wait…',' …');
+   submit.disabled=true;status.className='form-status';status.textContent=signup?'Creating your profile…':'Signing in…';
    try{
     const payload={email:data.get('email'),password:data.get('password')};
     if(signup)Object.assign(payload,{adult:data.get('adult')==='on',acceptedTermsVersion:data.get('acceptedTerms')==='on'?POLICY:null,profile:readProfile(auth)});
     const value=await api(signup?'/register':'/login','POST',payload);auth.reset();
-    if(signup){location.hash='/verify';return;}
+    if(signup){location.hash='/verify';renderPage({page:'verify',query:new URLSearchParams()},false);const st=$('#emailStatus');if(st){st.className='form-status';st.textContent='Thank you — your profile was created. We sent a confirmation email. Open it and confirm your email, then sign in. If it does not arrive in a few minutes, check spam or resend below.';}return;}
     member=value.user;renderShell();location.hash='/account';renderPage(route(),false);
-   }catch(error){status.textContent=message(error);}finally{submit.disabled=false;}
+   }catch(error){status.className='form-status error';status.textContent=message(error);}finally{submit.disabled=false;}
   };
   const profile=$('#profileForm');
   if(profile)profile.onsubmit=async event=>{
@@ -90,16 +94,15 @@ $('#profileStatus').textContent=L('Your profile is saved.',' .');}catch(error){s
    event.preventDefault();if(!ready())return;
    const page=form.dataset.page,token=route().query.get('token')||'',data=new FormData(form),submit=form.querySelector('[type=submit]'),status=$('#emailStatus');
    const path=page==='reset'?'/reset-password':page==='verify'&&token?'/verify-email':page==='verify'?'/resend-verification':'/request-password-reset';
-   submit.disabled=true;
+   submit.disabled=true;status.className='form-status';status.textContent='Please wait…';
    try{
     await api(path,'POST',page==='reset'?{token,password:data.get('password')}:token?{token}:{email:data.get('email')});form.reset();
     if(path==='/verify-email'||path==='/reset-password'){
      if(path==='/reset-password')member=null;
-     history.replaceState(null,'',location.pathname+location.search+'#/login');
-
-     $('#authStatus').textContent=path==='/verify-email'?L('Email confirmed. You can sign in now.','  . .'):L('Password updated. Sign in with your new password.',' .   .');
-    }else status.textContent=L('If an eligible account exists, an email is on its way. Check your inbox and spam folder.','    .   .');
-   }catch(error){status.textContent=message(error);}finally{submit.disabled=false;}
+     history.replaceState(null,'',location.pathname+location.search+'#/login');renderPage({page:'login',query:new URLSearchParams()},false);
+     const st=$('#authStatus');if(st)st.textContent=path==='/verify-email'?L('Email confirmed. You can sign in now.','  . .'):L('Password updated. Sign in with your new password.',' .   .');
+    }else status.textContent=L('Request received. If an eligible account exists for that email, a message is on its way. Check your inbox and spam folder. The link expires soon, so use the newest email. Still stuck? Email hello@youmeclub.com.','    .   .');
+   }catch(error){status.className='form-status error';status.textContent=message(error);}finally{submit.disabled=false;}
   };
  };
  privacyBody=function(){
@@ -174,7 +177,7 @@ accountPage=function(){
 };
 // Remove any language button, keep header English only.
 const __shellBase=renderShell;
-renderShell=function(){__shellBase();document.querySelectorAll('.lang,[data-lang],#language,#langToggle').forEach(e=>{e.style.display='none'});const loginLink=document.querySelector('.member-login');if(loginLink&&loginLink.getAttribute('href')==='#/login')loginLink.textContent='Log in';};
+renderShell=function(){__shellBase();document.querySelectorAll('.lang,[data-lang],#language,#langToggle').forEach(e=>{e.style.display='none'});const loginLink=document.querySelector('.member-login');if(loginLink&&loginLink.getAttribute&&loginLink.getAttribute('href')==='#/login')loginLink.textContent='Log in';};
 
 // Forgot/verify links: render directly so a missed hashchange never looks dead.
 document.addEventListener('click',e=>{
@@ -189,5 +192,6 @@ document.addEventListener('click',e=>{
  if(email&&typed)email.value=typed;
  if(email)email.focus();
 });
+document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-show-password]');if(!t)return;const f=document.getElementById(t.dataset.showPassword);if(f)f.type=t.checked?'text':'password';});
 renderShell();renderPage(route(),false);
 })();
