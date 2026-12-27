@@ -48,7 +48,7 @@
    profileFields(member.profile)+'<button class="btn primary" type="submit">'+L('Save profile',' ')+'</button><p id="profileStatus" role="status"></p></form>'+
    '<button class="btn" id="memberLogout" style="margin:24px 0">'+L('Sign out','')+'</button>'+
    '<details class="form"><summary>'+L('Delete my account',' ')+'</summary><form id="deleteAccountForm"><p>'+L('This permanently removes your profile and signs you out on every device.','     .')+'</p><div class="field"><label for="deletePassword">'+L('Current password',' ')+'</label><input id="deletePassword" type="password" name="password" required maxlength="128" autocomplete="current-password"></div><label class="check"><input name="confirm" type="checkbox" required><span>'+L('Delete my account and profile permanently.','   .')+'</span></label><button class="btn" type="submit">'+L('Delete account','')+'</button><p id="deleteStatus" role="status"></p></form></details></div>'+
-   '<aside class="request-side"><h2>'+L('Your profile is saved.',' .')+'</h2><p>'+escape(member.email)+'</p><p>'+L('Email confirmed.','  .')+'</p><div class="account-stat"><span>'+L('Call balance',' ')+'</span><strong>0 '+L('minutes','')+'</strong><p>'+L('Card checkout is open. Creating a profile does not activate paid calls or conversation memory.','      .        .')+'</p></div><a class="btn primary" href="#/demo">'+L('Free demo',' ')+'</a></aside></div>';
+   '<aside class="request-side"><h2>'+L('Your profile is saved.',' .')+'</h2><p>'+escape(member.email)+'</p><p>'+L('Email confirmed.','  .')+'</p><div class="account-stat"><span>'+L('Call balance',' ')+'</span><strong>'+L('Checking…','')+'</strong><p>'+L('Card checkout is open. Creating a profile does not activate paid calls or conversation memory.','      .        .')+'</p></div><a class="btn primary" href="#/demo">'+L('Free demo',' ')+'</a></aside></div>';
  };
  function emailPage(page,q){
   if(!ready())return head(L('Your account',' '),L('Member access is being prepared.','   .'))+'<div class="wrap narrow">'+serverNotice()+'<a class="btn" href="#/demo">'+L('Try the free demo','  ')+'</a></div>';
@@ -58,7 +58,7 @@
   return head(L('Your account',' '),title)+'<div class="wrap narrow">'+serverNotice()+
    '<form class="form" id="emailActionForm" data-page="'+page+'">'+
    (reset?'<div class="field"><label for="newPassword">'+L('New password',' ')+'</label><input id="newPassword" name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"><label class="check"><input type="checkbox" data-show-password="newPassword"><span>Show password</span></label></div>':
-   verify?'<p>'+L('Confirm this email address for your YouMeClub account.','   YouMeClub    .')+'</p>':
+   verify?'<p data-auto-verify>'+L('Confirming your email… If nothing happens, press Confirm email below.','   YouMeClub    .')+'</p>':
    '<p>'+L('Enter your email to request a fresh link. If an eligible account exists, we will send instructions.','    .      .')+'</p><div class="billing-note"><strong>Never joined YouMeClub?</strong><p>No email will arrive, because there is no account to reset. Create a free profile first.</p><p><a class="btn primary" href="#/signup">Join free — create my profile</a></p></div><div class="field"><label for="recoveryEmail">'+L('Email','')+'</label><input id="recoveryEmail" name="email" type="email" required maxlength="254" autocomplete="email"></div>')+
    button(reset?L('Save new password','  '):verify?L('Confirm email',' '):L('Send email',' '))+
    '<p id="emailStatus" role="status"></p></form><p><a href="#/login">'+L('Back to sign in',' ')+'</a></p></div>';
@@ -93,6 +93,7 @@ $('#profileStatus').textContent=L('Your profile is saved.',' .');}catch(error){s
   if(form)form.onsubmit=async event=>{
    event.preventDefault();if(!ready())return;
    const page=form.dataset.page,token=route().query.get('token')||'',data=new FormData(form),submit=form.querySelector('[type=submit]'),status=$('#emailStatus');
+   if(page==='verify'&&token&&form.querySelector('[data-auto-verify]')&&!form.dataset.autoDone){form.dataset.autoDone='1';setTimeout(()=>form.requestSubmit(),50);}
    const path=page==='reset'?'/reset-password':page==='verify'&&token?'/verify-email':page==='verify'?'/resend-verification':'/request-password-reset';
    submit.disabled=true;status.className='form-status';status.textContent='Please wait…';
    try{
@@ -141,7 +142,7 @@ document.addEventListener('click',async e=>{
  if(pay){
   e.preventDefault();
   const status=document.querySelector('[data-checkout-status]');
-  if(!member){location.hash='/login';return;}
+  if(!member){location.hash='/login';setTimeout(()=>{const st=document.querySelector('#authStatus');if(st)st.textContent='Sign in first, then choose your plan again to pay. New here? Use Join free above.';},50);return;}
   pay.disabled=true;if(status)status.textContent='Opening secure card checkout…';
   try{
    member=(await api('/me')).user;
@@ -175,7 +176,7 @@ accountPage=function(){
    if(ent){const name=ent.companion.charAt(0).toUpperCase()+ent.companion.slice(1);
     box.innerHTML='<span>Active companion</span><strong>'+escape(name)+' · '+ent.minutes+' minutes / month</strong><p>Active until '+new Date(ent.ends_at*1000).toLocaleDateString('en-US')+'. To change companions, email hello@youmeclub.com from your purchase email.</p>';}
    else box.innerHTML='<span>Call balance</span><strong>0 minutes</strong><p>No active plan yet. Choose a plan below and pay by card; your companion activates automatically after payment.</p><a class="btn primary" href="#/pricing">See plans</a>';
-  }catch(error){}
+  }catch(error){const box=document.querySelector('.account-stat');if(box)box.innerHTML='<span>Call balance</span><strong>Could not check</strong><p>Refresh this page, or email hello@youmeclub.com if you already paid.</p>';}
  },0);
  return html;
 };
