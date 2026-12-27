@@ -176,5 +176,18 @@ accountPage=function(){
 const __shellBase=renderShell;
 renderShell=function(){__shellBase();document.querySelectorAll('.lang,[data-lang],#language,#langToggle').forEach(e=>{e.style.display='none'});const loginLink=document.querySelector('.member-login');if(loginLink&&loginLink.getAttribute('href')==='#/login')loginLink.textContent='Log in';};
 
+// Forgot/verify links: render directly so a missed hashchange never looks dead.
+document.addEventListener('click',e=>{
+ const link=e.target.closest&&e.target.closest('a[href="#/forgot"],a[href="#/verify"]');
+ if(!link)return;
+ e.preventDefault();
+ const typed=document.querySelector('#memberEmail')?.value||'';
+ const page=link.getAttribute('href').slice(2);
+ if(location.hash!=='#/'+page)history.pushState(null,'','#/'+page);
+ renderPage({page,query:new URLSearchParams()},true);
+ const email=document.querySelector('#recoveryEmail');
+ if(email&&typed)email.value=typed;
+ if(email)email.focus();
+});
 renderShell();renderPage(route(),false);
 })();
