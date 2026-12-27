@@ -143,10 +143,12 @@ document.addEventListener('click',async e=>{
   if(!member){location.hash='/login';return;}
   pay.disabled=true;if(status)status.textContent='Opening secure card checkout…';
   try{
+   member=(await api('/me')).user;
+   if(!member){location.hash='/login';return;}
    const value=await api('/checkout','POST',{plan:pay.dataset.checkoutPlan,companion:member.profile.companion});
    if(value&&value.url){location.href=value.url;return;}
    throw new Error('CHECKOUT_FAILED');
-  }catch(error){pay.disabled=false;if(status)status.textContent='Checkout could not open. Please try again, or email hello@youmeclub.com.';}
+  }catch(error){pay.disabled=false;if(status)status.textContent='Checkout could not open ('+(error.message||'error')+'). Please try again, or email hello@youmeclub.com.';}
   return;
  }
  const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card)return;
