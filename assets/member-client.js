@@ -174,7 +174,7 @@ accountPage=function(){
 };
 // Remove any language button, keep header English only.
 const __shellBase=renderShell;
-renderShell=function(){__shellBase();document.querySelectorAll('.lang,[data-lang],#language,#langToggle').forEach(e=>e.remove());};
+renderShell=function(){__shellBase();document.querySelectorAll('.lang,[data-lang],#language,#langToggle').forEach(e=>{e.style.display='none'});const loginLink=document.querySelector('.member-login');if(loginLink&&loginLink.getAttribute('href')==='#/login')loginLink.textContent='Log in';};
 
 renderShell();renderPage(route(),false);
 })();
