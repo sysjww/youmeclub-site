@@ -163,20 +163,56 @@ document.addEventListener('keydown',e=>{
  const card=e.target.closest&&e.target.closest('.pricing-grid .plan'); if(!card||e.target.closest('a,button,input,label'))return;
  e.preventDefault();card.click();
 });
-// Account page: show live entitlement instead of fixed zero.
+// Account page: verified server entitlement and opt-in phone callback.
 const __accountBase=accountPage;
 accountPage=function(){
  const html=__accountBase();
  if(!member)return html;
+ const viewer=member;
  setTimeout(async()=>{
   try{
    const value=await api('/me/entitlement');
-   const box=document.querySelector('.account-stat');if(!box)return;
+   const box=document.querySelector('.account-stat');if(!box||member!==viewer)return;
    const ent=value&&value.entitlement;
    if(ent){const name=ent.companion.charAt(0).toUpperCase()+ent.companion.slice(1);
-    box.innerHTML='<span>Active companion</span><strong>'+escape(name)+' · '+ent.minutes+' minutes / month</strong><p>Active until '+new Date(ent.ends_at*1000).toLocaleDateString('en-US')+'. To change companions, email hello@youmeclub.com from your purchase email.</p>';}
-   else box.innerHTML='<span>Call balance</span><strong>0 minutes</strong><p>No active plan yet. Choose a plan below and pay by card; your companion activates automatically after payment.</p><a class="btn primary" href="#/pricing">See plans</a>';
-  }catch(error){const box=document.querySelector('.account-stat');if(box)box.innerHTML='<span>Call balance</span><strong>Could not check</strong><p>Refresh this page, or email hello@youmeclub.com if you already paid.</p>';}
+    const seconds=ent.remainingSeconds;
+    if(!Number.isSafeInteger(seconds)||seconds<0){box.innerHTML='<span>Call balance</span><strong>Could not check</strong><p>Refresh this page, or email hello@youmeclub.com if you already paid.</p>';return;}
+    const remaining=Math.floor(seconds/60)+' min '+(seconds%60)+' sec';
+    box.innerHTML='<span>Available call time</span><strong>'+remaining+'</strong><p>'+escape(name)+' · '+ent.minutes+' minutes / month. Active until '+new Date(ent.ends_at*1000).toLocaleDateString('en-US')+'.</p>'+(seconds===0&&!value.callPending?'<p>No call time available. <a href="#/pricing">See plans</a>.</p>':'')+'<p>To change companions, email hello@youmeclub.com from your purchase email.</p>';
+    if(value.callPending){box.innerHTML+='<p>A call is in progress or awaiting confirmation. Refresh this page after it ends. Your unused reserved time will return once the provider confirms the result.</p>';return;}
+    if(seconds===0)return;
+    if(!value.paidCallbackReady){box.innerHTML+='<p>Member phone calling is not enabled yet. For assistance, contact hello@youmeclub.com.</p>';return;}
+    if(!value.phoneVerified){
+     box.innerHTML+='<form id="phoneProofForm" class="form"><h3>Verify your phone</h3><p>A short verification call is required before your first paid callback. This does not use your plan minutes. Answer (213) 906-0308 and enter the six-digit code you hear.</p><label for="proofPhone">Your U.S. phone number</label><input id="proofPhone" name="phone" type="tel" autocomplete="tel" placeholder="+1 213 555 0100" required><label class="check"><input name="consent" type="checkbox" required><span>I request a verification call now to this phone number that I own.</span></label><button class="btn primary" type="submit">Verify my phone</button><p id="phoneProofStatus" role="status"></p></form>';
+     const proofForm=box.querySelector('#phoneProofForm');if(!proofForm)return;
+     proofForm.onsubmit=async event=>{
+      event.preventDefault();const status=proofForm.querySelector('#phoneProofStatus'),submit=proofForm.querySelector('[type=submit]');const data=new FormData(proofForm),phone=String(data.get('phone')||'').replace(/[\s()-]/g,'');
+      if(!/^\+1[2-9][0-9]{2}[2-9][0-9]{6}$/.test(phone)){status.textContent='Enter your U.S. phone number beginning with +1.';return;}
+      submit.disabled=true;status.textContent='Requesting the verification call…';
+      try{
+       const result=await api('/call/verify-phone/start','POST',{phone,consent:data.get('consent')==='on'});
+       if(!result.challengeId)throw new Error('CALL_PENDING_REVIEW');
+       proofForm.innerHTML='<p>Answer the verification call. Enter the code within five minutes. Do not share it with anyone.</p><label for="proofCode">Six-digit code</label><input id="proofCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button class="btn primary" type="submit">Confirm phone</button><p id="phoneProofStatus" role="status"></p>';
+       proofForm.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(proofForm).get('code')||''),out=proofForm.querySelector('#phoneProofStatus'),confirm=proofForm.querySelector('[type=submit]');confirm.disabled=true;out.textContent='Checking code…';
+        try{const confirmed=await api('/call/verify-phone/confirm','POST',{challengeId:result.challengeId,code});if(!confirmed.verified)throw new Error('PHONE_CODE_INVALID');proofForm.innerHTML='<p>Phone verified. Refresh your account to request your first paid call.</p><button type="button" class="btn primary" id="verifiedRefresh">Continue</button>';proofForm.querySelector('#verifiedRefresh').onclick=()=>renderPage(route(),false);}
+        catch(error){out.textContent='The code is invalid, expired, or has too many attempts. Please check it. If necessary, refresh the account and try again later.';confirm.disabled=false;}
+       };
+      }catch(error){status.textContent=error.message==='TRY_LATER'?'Please wait before requesting another verification call.':'Could not confirm the verification call. Refresh your account or contact support before trying again.';}
+     };
+     return;
+    }
+    box.innerHTML+='<form id="paidCallbackForm" class="form"><h3>Talk to '+escape(name)+'</h3><p>Request a phone call from (213) 906-0308. The free incoming demo is separate. Only connected call time counts against your plan; a call can last up to two hours or your available balance.</p><label for="callbackPhone">Your verified U.S. phone number</label><input id="callbackPhone" name="phone" type="tel" autocomplete="tel" placeholder="+1 213 555 0100" required><label class="check"><input name="consent" type="checkbox" required><span>I am requesting an AI voice call now to my own verified phone number. I am 18 or older and consent to voice processing for this call.</span></label><button type="submit" class="btn primary">Call me</button><p role="status" id="callbackStatus"></p></form>';
+    const form=box.querySelector('#paidCallbackForm');if(!form)return;
+    form.onsubmit=async event=>{
+     event.preventDefault();const status=form.querySelector('#callbackStatus'),submit=form.querySelector('[type=submit]');
+     const data=new FormData(form),phone=String(data.get('phone')||'').replace(/[\s()-]/g,'');
+     if(!/^\+1[2-9][0-9]{2}[2-9][0-9]{6}$/.test(phone)){status.textContent='Enter your verified U.S. phone number beginning with +1.';return;}
+     submit.disabled=true;status.textContent='Requesting your call…';
+     try{const result=await api('/call/request','POST',{phone,consent:data.get('consent')==='on'});if(!result.requested)throw new Error('CALL_PENDING_REVIEW');status.textContent='Your call was requested. Answer (213) 906-0308. Refresh this page after your call.';form.querySelector('input[name=phone]').value='';}
+     catch(error){const safe={PHONE_VERIFICATION_REQUIRED:'Use your verified U.S. phone number.',NO_CALL_TIME:'No available call time. Refresh your balance.',CALL_NOT_AVAILABLE:'A call may already be in progress. Refresh your account.',CALL_PENDING_REVIEW:'The call result is pending. Do not request another call. Refresh your account or contact support.',CALL_DECLINED:'The call could not be placed. Refresh your balance before trying again.',PAYMENT_REVIEW_REQUIRED:'We could not confirm your payment status. Contact support.',TRY_LATER:'Please wait before requesting another call.'};status.textContent=safe[error.message]||'We could not confirm the call request. Refresh your account before trying again.';if(error.message==='PHONE_VERIFICATION_REQUIRED')submit.disabled=false;}
+    };
+   }else box.innerHTML='<span>Call balance</span><strong>0 minutes</strong><p>No active plan yet. Choose a plan below and pay by card; your companion activates automatically after payment.</p><a class="btn primary" href="#/pricing">See plans</a>';
+  }catch(error){const box=document.querySelector('.account-stat');if(box&&member===viewer)box.innerHTML='<span>Call balance</span><strong>Could not check</strong><p>Refresh this page, or email hello@youmeclub.com if you already paid.</p>';}
  },0);
  return html;
 };
